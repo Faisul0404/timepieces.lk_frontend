@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const slides = [
   {
@@ -46,14 +46,74 @@ const IconArrowUpRight = () => (
 
 export function Banner() {
   const [active, setActive] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   const showSlide = (index: number) => {
     const next = (index + slides.length) % slides.length;
     setActive(next);
   };
 
+  useEffect(() => {
+    if (isPaused) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setActive((current) => (current + 1) % slides.length);
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') {
+        showSlide(active - 1);
+      }
+
+      if (event.key === 'ArrowRight') {
+        showSlide(active + 1);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [active]);
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
+    if (touchStartX.current === null) {
+      return;
+    }
+
+    const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+
+    if (Math.abs(delta) < 40) {
+      return;
+    }
+
+    if (delta > 0) {
+      showSlide(active - 1);
+      return;
+    }
+
+    showSlide(active + 1);
+  };
+
   return (
-    <section className="relative h-[560px] overflow-hidden bg-[#1A1D3A] text-white sm:h-[620px] lg:h-[700px]">
+    <section
+      className="relative h-[560px] overflow-hidden bg-[#1A1D3A] text-white sm:h-[620px] lg:h-[700px]"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       <div className="absolute inset-0 flex transition-transform duration-500 ease-out" style={{ transform: `translateX(-${active * 100}%)` }}>
         {slides.map((slide) => (
           <div key={slide.title} className="relative h-full w-full shrink-0">

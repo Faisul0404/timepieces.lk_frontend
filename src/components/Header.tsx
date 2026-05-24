@@ -7,12 +7,12 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type MenuItem = {
   label: string;
   href: string;
-  subtitles?: string[];
+  subtitles?: Array<{ label: string; href: string }>;
 };
 
 const menuItems: MenuItem[] = [
@@ -20,22 +20,52 @@ const menuItems: MenuItem[] = [
   {
     label: 'Mens',
     href: '/mens',
-    subtitles: ['Dress Watches', 'Chronograph', 'Minimal', 'Luxury Sport'],
+    subtitles: [
+      { label: "Men's Sport Series", href: '/mens/sport' },
+      { label: 'Dress Watches', href: '/mens/dress-watches' },
+      { label: 'Chronograph', href: '/mens/chronograph' },
+      { label: 'Diver', href: '/mens/diver' },
+      { label: 'Minimal', href: '/mens/minimal' },
+      { label: 'Limited Edition', href: '/mens/limited-edition' },
+    ],
   },
   {
     label: 'Ladies',
     href: '/ladies',
-    subtitles: ['Classic', 'Rose Gold', 'Diamond', 'Everyday Elegance'],
+    subtitles: [
+      { label: 'Elegant Daily Wear', href: '/ladies/elegant-daily' },
+      { label: 'Classic', href: '/ladies/classic' },
+      { label: 'Rose Gold', href: '/ladies/rose-gold' },
+      { label: 'Diamond', href: '/ladies/diamond' },
+      { label: 'Luxury Ceramic', href: '/ladies/luxury-ceramic' },
+      { label: 'Everyday Elegance', href: '/ladies/everyday-elegance' },
+    ],
   },
   {
     label: 'Automatic',
     href: '/automatic',
-    subtitles: ['Swiss Made', 'Skeleton', 'Tourbillon', 'Power Reserve'],
+    subtitles: [
+      { label: 'Swiss Made', href: '/automatic/swiss-made' },
+      { label: 'Skeleton', href: '/automatic/skeleton' },
+      { label: 'Tourbillon', href: '/automatic/tourbillon' },
+      { label: 'Power Reserve', href: '/automatic/power-reserve' },
+      { label: 'Open Heart', href: '/automatic/open-heart' },
+      { label: 'Heritage Automatic', href: '/automatic/heritage' },
+    ],
   },
   {
     label: 'Brands',
     href: '/brands',
-    subtitles: ['Tissot', 'Seiko', 'Casio', 'Citizen'],
+    subtitles: [
+      { label: 'Rolex', href: '/brands/rolex' },
+      { label: 'Omega', href: '/brands/omega' },
+      { label: 'Cartier', href: '/brands/cartier' },
+      { label: 'Tag Heuer', href: '/brands/tag-heuer' },
+      { label: 'Tissot', href: '/brands/tissot' },
+      { label: 'Seiko', href: '/brands/seiko' },
+      { label: 'Longines', href: '/brands/longines' },
+      { label: 'Breitling', href: '/brands/breitling' },
+    ],
   },
 ];
 
@@ -88,25 +118,46 @@ function ActionCountBadge({ count }: { count: number }) {
 }
 
 export function Header() {
-  const [activeMenu, setActiveMenu] = useState<string | null>('Mens');
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [activeSubItem, setActiveSubItem] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
-  const activeSubtitles = useMemo(() => {
-    return menuItems.find((item) => item.label === activeMenu)?.subtitles ?? [];
-  }, [activeMenu]);
+  useEffect(() => {
+    const closeOnOutside = (event: MouseEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) {
+        setActiveMenu(null);
+      }
+    };
 
-  const hasOpenSubmenu = activeSubtitles.length > 0;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveMenu(null);
+      }
+    };
+
+    document.addEventListener('mousedown', closeOnOutside);
+    document.addEventListener('keydown', closeOnEscape);
+
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
 
   const handleMenuClick = (item: MenuItem) => {
     if (!item.subtitles || item.subtitles.length === 0) {
       setActiveMenu(null);
+      setActiveSubItem(null);
       return;
     }
 
-    setActiveMenu((current) => (current === item.label ? null : item.label));
+    const next = activeMenu === item.label ? null : item.label;
+    setActiveMenu(next);
+    setActiveSubItem(next ? (item.subtitles[0]?.label ?? null) : null);
   };
 
   return (
-    <header className="w-full border-b border-gray-200 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
+    <header ref={headerRef} className="w-full border-b border-gray-200 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
       <div className="mx-auto flex h-20 w-full max-w-[1129px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="relative block h-12 w-[134px] shrink-0" aria-label="Timepieces home">
           <Image src="/images/logo-timepieces.png" alt="Timepieces" fill className="object-contain" priority />
@@ -129,19 +180,44 @@ export function Header() {
             }
 
             return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => handleMenuClick(item)}
-                className={`inline-flex items-center gap-1 rounded-md px-4 py-2.5 text-sm font-medium transition-colors ${
-                  isActive ? 'bg-gray-100 text-black' : 'text-black hover:bg-gray-50'
-                }`}
-              >
-                {item.label}
-                <span className="text-black/50">
-                  <IconChevronDown />
-                </span>
-              </button>
+              <div key={item.label} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={isActive}
+                  onClick={() => handleMenuClick(item)}
+                  className={`inline-flex items-center gap-1 rounded-md px-4 py-2.5 text-sm font-medium transition-colors ${
+                    isActive ? 'bg-gray-100 text-black' : 'text-black hover:bg-gray-50'
+                  }`}
+                >
+                  {item.label}
+                  <span className={`text-black/50 transition-transform duration-200 ${isActive ? 'rotate-180' : ''}`}>
+                    <IconChevronDown />
+                  </span>
+                </button>
+
+                {isActive ? (
+                  <div className="absolute left-0 top-[calc(100%+8px)] z-50 min-w-[260px] overflow-hidden rounded-2xl border border-gray-150 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.16)]">
+                    {item.subtitles.map((subtitle) => {
+                      const isSelected = activeSubItem === subtitle.label;
+
+                      return (
+                        <Link
+                          key={subtitle.label}
+                          href={subtitle.href}
+                          onClick={() => setActiveSubItem(subtitle.label)}
+                          className={`block px-6 py-3.5 text-[17px] font-normal leading-snug transition-colors ${
+                            isSelected
+                              ? 'bg-[#3d5a73] font-medium text-white'
+                              : 'text-slate-800 hover:bg-slate-50'
+                          }`}
+                        >
+                          {subtitle.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
             );
           })}
         </nav>
@@ -164,21 +240,6 @@ export function Header() {
         </div>
       </div>
 
-      {hasOpenSubmenu ? (
-        <div className="w-full border-t border-gray-100 bg-white">
-          <div className="mx-auto flex w-full max-w-[1129px] flex-wrap items-center gap-2 px-4 py-3 sm:px-6 lg:px-8">
-            {activeSubtitles.map((subtitle) => (
-              <Link
-                key={subtitle}
-                href="#"
-                className="rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 transition-colors hover:border-red-600 hover:text-red-600"
-              >
-                {subtitle}
-              </Link>
-            ))}
-          </div>
-        </div>
-      ) : null}
     </header>
   );
 }
