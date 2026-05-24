@@ -1,43 +1,13 @@
 'use client';
 
+import { Banner } from '@/components';
 import Link from 'next/link';
 import { colors } from '@/config';
 
 export default function Home() {
   return (
     <div className="flex flex-col">
-      {/* Hero Section */}
-      <section
-        style={{
-          backgroundColor: colors.primary.main,
-          color: colors.neutral.white,
-        }}
-        className="w-full py-32 px-4 md:px-8"
-      >
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-            Timeless Elegance
-          </h1>
-          <p className="text-xl md:text-2xl mb-8 opacity-90 max-w-2xl mx-auto">
-            Discover our exquisite collection of premium watches and timepieces
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/collections"
-              style={{ backgroundColor: colors.secondary.main }}
-              className="px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity inline-block"
-            >
-              Shop Collection
-            </Link>
-            <Link
-              href="/about"
-              className="px-8 py-3 rounded-lg font-semibold border-2 border-current hover:opacity-80 transition-opacity inline-block"
-            >
-              Learn More
-            </Link>
-          </div>
-        </div>
-      </section>
+      <Banner />
 
       {/* Featured Section */}
       <section className="w-full py-20 px-4 md:px-8 bg-gray-50">
