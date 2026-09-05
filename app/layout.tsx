@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Geist_Mono } from "next/font/google";
-import { Header, Footer } from "@/components";
+import { Footer, Navbar } from "@/components";
 import { APP_NAME, APP_DESCRIPTION } from "@/constants";
 import "./globals.css";
 
@@ -30,7 +30,7 @@ export default function RootLayout({
       className={`${dmSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Header />
+        <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
       </body>
