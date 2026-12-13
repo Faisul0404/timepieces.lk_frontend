@@ -313,10 +313,12 @@ button { color: inherit; font: inherit; cursor: pointer; }
   background: white;
 }
 
-.brand-wordmark { font-size: clamp(13px, 2.65cqw, 29px); font-weight: 800; text-transform: uppercase; }
-.brand-tissot, .brand-fossil, .brand-longines { letter-spacing: .12em; }
-.brand-cartier { font-family: Georgia, serif; font-style: italic; text-transform: none; }
-.brand-longines, .brand-omega, .brand-breitling { font-family: Georgia, serif; }
+.brand-logo {
+  display: block;
+  width: 80%;
+  height: 70%;
+  object-fit: contain;
+}
 
 .site-footer { background: #202124; color: white; }
 

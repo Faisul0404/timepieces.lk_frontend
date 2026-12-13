@@ -16,7 +16,7 @@ export function Carousel({ id, label, variant, items }: CarouselProps) {
   const move = (direction: number) => setActive((index) => wrap(index + direction));
 
   useEffect(() => {
-    if (variant !== "phones" || items.length < 2) return;
+    if (items.length < 2) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let timer: number;
@@ -93,7 +93,7 @@ export function Carousel({ id, label, variant, items }: CarouselProps) {
           />
         ))}
       </div>
-      <p className="visually-hidden" role="status" aria-live={variant === "phones" ? "off" : "polite"}>
+      <p className="visually-hidden" role="status" aria-live="off">
         {items[active].title}, {active + 1} of {items.length}
       </p>
     </div>

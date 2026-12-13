@@ -7,6 +7,14 @@ import product from "../../public/images/screens/05-Product.png";
 import favourites from "../../public/images/screens/06-Favourites.png";
 import cart from "../../public/images/screens/07-Cart.png";
 import payment from "../../public/images/screens/08-Payment.png";
+import citizen from "../../public/images/brand logos/citizen-logo.png";
+import fossil from "../../public/images/brand logos/fossil-logo.png";
+import naviforce from "../../public/images/brand logos/naviforce-logo.png";
+import omega from "../../public/images/brand logos/omega-logo.png";
+import paganiDesign from "../../public/images/brand logos/pagani-design.png";
+import poedagar from "../../public/images/brand logos/poedagar.png";
+import rolex from "../../public/images/brand logos/rolex-logo.png";
+import tissot from "../../public/images/brand logos/tissot-logo.png";
 
 const screens = [
   { title: "Home", image: home, alt: "Home screen with curated watches" },
@@ -34,8 +42,15 @@ export const appPreviews = screens.map(({ title, image, alt }) => ({
 }));
 
 export const brands = [
-  "Seiko", "Tissot", "Longines", "Cartier", "Omega", "TAG Heuer", "Breitling", "Fossil",
-].map((title) => ({
+  { title: "Citizen", image: citizen },
+  { title: "Fossil", image: fossil },
+  { title: "Naviforce", image: naviforce },
+  { title: "Omega", image: omega },
+  { title: "Pagani Design", image: paganiDesign },
+  { title: "Poedagar", image: poedagar },
+  { title: "Rolex", image: rolex },
+  { title: "Tissot", image: tissot },
+].map(({ title, image }) => ({
   title,
-  content: <span className={`brand-wordmark brand-${title.toLowerCase().replaceAll(" ", "-")}`}>{title}</span>,
+  content: <Image className="brand-logo" src={image} alt={title} sizes="(max-width: 640px) 210px, 246px" />,
 }));
