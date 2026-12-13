@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type CarouselProps = {
   id?: string;
@@ -14,6 +14,25 @@ export function Carousel({ id, label, variant, items }: CarouselProps) {
   const [active, setActive] = useState(0);
   const wrap = (index: number) => (index + items.length) % items.length;
   const move = (direction: number) => setActive((index) => wrap(index + direction));
+
+  useEffect(() => {
+    if (variant !== "phones" || items.length < 2) return;
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (!motion.matches) {
+        timer = window.setTimeout(() => setActive((index) => (index + 1) % items.length), 4000);
+      }
+    };
+    schedule();
+    motion.addEventListener("change", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      motion.removeEventListener("change", schedule);
+    };
+  }, [active, items.length, variant]);
 
   return (
     <div
@@ -30,16 +49,19 @@ export function Carousel({ id, label, variant, items }: CarouselProps) {
       }}
     >
       <div className="carousel-stage">
-        {[-1, 0, 1].map((offset) => {
-          const index = wrap(active + offset);
+        {items.map((item, index) => {
+          let offset = index - active;
+          if (offset > items.length / 2) offset -= items.length;
+          if (offset < -items.length / 2) offset += items.length;
+          const position = Math.max(-2, Math.min(2, offset));
           return (
             <div
               key={index}
               className="carousel-item"
-              data-position={offset}
+              data-position={position}
               aria-hidden={offset !== 0}
             >
-              {items[index].content}
+              {item.content}
             </div>
           );
         })}
@@ -71,7 +93,7 @@ export function Carousel({ id, label, variant, items }: CarouselProps) {
           />
         ))}
       </div>
-      <p className="visually-hidden" role="status">
+      <p className="visually-hidden" role="status" aria-live={variant === "phones" ? "off" : "polite"}>
         {items[active].title}, {active + 1} of {items.length}
       </p>
     </div>
