@@ -1,112 +1,85 @@
-'use client';
+import { MessageCircleMore } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { Carousel } from "./components/carousel";
+import { appPreviews, brands } from "./components/preview-content";
 
-import { Banner } from '@/components';
-import Link from 'next/link';
-import { colors } from '@/config';
+const whatsapp = "https://wa.me/94712424025";
+const phone = "071 2424 025";
 
 export default function Home() {
   return (
-    <div className="flex flex-col">
-      <Banner />
-
-      {/* Featured Section */}
-      <section className="w-full py-20 px-4 md:px-8 bg-gray-50">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-12" style={{ color: colors.primary.main }}>
-            Featured Collections
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[1, 2, 3].map((item) => (
-              <div
-                key={item}
-                className="bg-white rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-shadow"
-              >
-                <div
-                  style={{ backgroundColor: colors.neutral.gray[200] }}
-                  className="h-64 flex items-center justify-center"
-                >
-                  <span className="text-gray-400">Collection Image {item}</span>
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold mb-2" style={{ color: colors.primary.main }}>
-                    Collection {item}
-                  </h3>
-                  <p className="text-gray-600 mb-4">
-                    Explore our premium selection of luxury timepieces
-                  </p>
-                  <Link
-                    href={`/collections/${item}`}
-                    style={{ color: colors.secondary.main }}
-                    className="font-semibold hover:opacity-80 transition-opacity"
-                  >
-                    View Collection →
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="w-full py-20 px-4 md:px-8">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-12" style={{ color: colors.primary.main }}>
-            Why Choose Us
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            {[
-              { title: 'Premium Quality', description: 'Carefully curated collection of authentic timepieces' },
-              { title: 'Expert Service', description: 'Dedicated support from watch enthusiasts' },
-              { title: 'Secure Payment', description: 'Safe and secure checkout process' },
-              { title: 'Fast Shipping', description: 'Quick delivery to your doorstep' },
-            ].map((feature, index) => (
-              <div key={index} className="text-center">
-                <div
-                  style={{ color: colors.secondary.main }}
-                  className="text-4xl font-bold mb-3"
-                >
-                  ✓
-                </div>
-                <h3 className="text-lg font-semibold mb-2" style={{ color: colors.primary.main }}>
-                  {feature.title}
-                </h3>
-                <p className="text-gray-600">{feature.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Newsletter Section */}
-      <section
-        style={{
-          backgroundColor: colors.neutral.gray[100],
-        }}
-        className="w-full py-16 px-4 md:px-8"
-      >
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-4" style={{ color: colors.primary.main }}>
-            Stay Updated
-          </h2>
-          <p className="text-gray-600 mb-6">
-            Subscribe to our newsletter for exclusive deals and latest collections
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="flex-1 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-gray-500"
+    <>
+      <header className="site-header">
+        <div className="header-inner">
+          <Link href="/" aria-label="TimePieces.lk home">
+            <Image
+              className="site-logo"
+              src="/images/logo-timepieces.png"
+              alt="TimePieces.lk"
+              width={268}
+              height={96}
+              loading="eager"
             />
-            <button
-              style={{ backgroundColor: colors.secondary.main }}
-              className="px-8 py-3 rounded-lg font-semibold text-white hover:opacity-90 transition-opacity"
-            >
-              Subscribe
-            </button>
-          </div>
+          </Link>
+          <nav aria-label="Main navigation">
+            <a href="#app-preview">App preview</a>
+            <a href="#brands">Brands</a>
+            <a className="contact-link" href={whatsapp}>Contact us</a>
+          </nav>
         </div>
-      </section>
-    </div>
+      </header>
+
+      <main>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="dial" aria-hidden="true">
+            {Array.from({ length: 81 }, (_, index) => (
+              <span
+                key={index}
+                className={index % 5 === 0 ? "dial-tick dial-tick-major" : "dial-tick"}
+                style={{ transform: `rotate(${(index - 40) * 2}deg)` }}
+              />
+            ))}
+          </div>
+
+          <div className="hero-copy">
+            <p className="launch-label">
+              <span>Coming soon</span>
+              <span aria-hidden="true">•</span>
+              <span>iOS &amp; Android</span>
+            </p>
+            <h1 id="hero-title">
+              Your next watch,
+              <span>one tap away.</span>
+            </h1>
+            <p className="hero-description">
+              While we get ready to launch, ask us about watches, prices and delivery.
+            </p>
+            <a className="whatsapp-cta" href={whatsapp}>
+              <MessageCircleMore aria-hidden="true" />
+              <span>Chat on WhatsApp</span>
+              <span className="whatsapp-number">{phone}</span>
+            </a>
+          </div>
+
+          <Carousel id="app-preview" label="App preview" variant="phones" items={appPreviews} />
+        </section>
+
+        <section className="brands-section" id="brands" aria-labelledby="brands-title">
+          <h2 id="brands-title">Featured brands</h2>
+          <Carousel label="Featured brands" variant="brands" items={brands} />
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <Link href="/">TimePieces.lk</Link>
+          <a className="footer-contact" href={whatsapp} aria-label={`Chat on WhatsApp at ${phone}`}>
+            <MessageCircleMore aria-hidden="true" />
+            {phone}
+          </a>
+        </div>
+      </footer>
+    </>
   );
 }
